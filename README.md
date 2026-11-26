@@ -38,7 +38,7 @@ Optifiner is a **self-evolving code framework** that automatically improves code
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/optifiner.git
+git clone https://github.com/anselmlong/optifiner.git
 cd optifiner
 
 # Install worker dependencies
@@ -310,8 +310,8 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ## 💬 Support & Community
 
-- **Issues**: Report bugs on [GitHub Issues](https://github.com/yourusername/optifiner/issues)
-- **Discussions**: Join our [GitHub Discussions](https://github.com/yourusername/optifiner/discussions)
+- **Issues**: Report bugs on [GitHub Issues](https://github.com/anselmlong/optifiner/issues)
+- **Discussions**: Join our [GitHub Discussions](https://github.com/anselmlong/optifiner/discussions)
 - **Documentation**: See the [docs](docs/) folder for detailed guides
 
 ## 🚦 Status

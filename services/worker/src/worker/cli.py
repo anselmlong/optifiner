@@ -473,7 +473,7 @@ def run_single_agent_isolated(
         so changes can be copied back.
     """
     from worker.config import AgentType, ModelConfig, ModelProvider, WorkerConfig
-    from worker.agent import run_evolution_agent, extract_score_from_messages
+    from worker.agent import run_evolution_agent
     from worker.tools.evaluate import set_evaluator
 
     start_time = time.time()
@@ -641,35 +641,25 @@ Don't run `evaluate` until you've made changes - the baseline is already measure
             metric_name=metric_name,
         )
 
-        # Extract the final score - prefer best_score tracked during run
-        # This ensures we capture improvements even if the agent later broke things
-        final_score = getattr(state, 'best_score', None)
-        
-        # Fall back to extracting best score from messages (finds BEST score, not last)
-        if final_score is None:
-            final_score = extract_score_from_messages(state.messages, higher_is_better=higher_is_better)
-
-        # If we still couldn't get a score, run evaluator directly
-        if final_score is None:
-            eval_result = run_evaluator(evaluator_path, str(workspace.actual_root))
-            final_score, eval_error = eval_result[0], eval_result[1]
-            if eval_error:
-                observer.close()
-                set_workspace(None)
-                set_stop_event(None)
-                workspace.cleanup()
-                return AgentResult(
-                    agent_id=agent_id,
-                    agent_type=agent_type,
-                    success=False,
-                    baseline_score=baseline_score,
-                    final_score=baseline_score,
-                    error=eval_error,
-                    duration_seconds=time.time() - start_time,
-                ), None
-
-        if final_score is None:
-            final_score = baseline_score
+        # Score the workspace as it actually ends up on disk. That is what gets
+        # copied back on success, so state.best_score (which may come from an
+        # earlier iteration the agent later broke) cannot be trusted here.
+        eval_result = run_evaluator(evaluator_path, str(workspace.actual_root))
+        final_score, eval_error = eval_result[0], eval_result[1]
+        if eval_error or final_score is None:
+            observer.close()
+            set_workspace(None)
+            set_stop_event(None)
+            workspace.cleanup()
+            return AgentResult(
+                agent_id=agent_id,
+                agent_type=agent_type,
+                success=False,
+                baseline_score=baseline_score,
+                final_score=baseline_score,
+                error=eval_error or "Final evaluation returned no score",
+                duration_seconds=time.time() - start_time,
+            ), None
 
         improvement = final_score - baseline_score
         # Success depends on metric direction
